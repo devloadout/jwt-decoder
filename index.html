@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JWT Decoder — Decode & Inspect JSON Web Tokens (Free) | AI Coder Scope</title>
+<meta name="description" content="Free online JWT decoder. Paste a JSON Web Token to instantly decode its header and payload, with human-readable expiry. Runs 100% in your browser." />
+<meta name="keywords" content="jwt decoder, decode jwt, json web token, jwt debugger, jwt parser" />
+<meta property="og:title" content="JWT Decoder — Decode & Inspect JSON Web Tokens" />
+<meta property="og:description" content="Paste a JWT, see its header and payload decoded. Private — runs in your browser." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230D1117'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%233FB950'>%3C%3E</text></svg>" />
+<style>
+  :root{--bg:#0D1117;--panel:#161B22;--border:#222a35;--text:#E6EDF3;--muted:#8B949E;--green:#3FB950;--blue:#58A6FF;--field:#0e131b;--amber:#f0b429;--purple:#a78bfa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 20px 64px}
+  header{display:flex;align-items:center;gap:12px;padding:8px 0}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#0D1117,#1E2A44);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--green);font-family:monospace}
+  h1{font-size:28px;margin:16px 0 6px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+  .label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 8px}
+  textarea{width:100%;background:var(--field);border:1px solid var(--border);color:var(--green);border-radius:10px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;word-break:break-all}
+  textarea:focus{outline:none;border-color:var(--green)}
+  pre{background:var(--field);border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word}
+  .seg-h{color:var(--amber)} .seg-p{color:var(--blue)}
+  .claims{margin-top:10px;font-size:13.5px}
+  .claims div{padding:3px 0;color:var(--muted)}
+  .claims b{color:var(--text)} .ok{color:var(--green)} .bad{color:#f87171}
+  .err{color:#f87171;font-size:14px}
+  .cta{margin-top:24px;background:linear-gradient(135deg,#10131a,#1b2333);border:1px solid var(--border);border-radius:14px;padding:20px}
+  .cta h3{margin:0 0 8px}.cta p{color:var(--muted);margin:0 0 14px}.row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{border:none;border-radius:8px;padding:11px 16px;font-weight:600;cursor:pointer;font-size:14px}
+  .btn.primary{background:var(--green);color:#06210d}.btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--border)}
+  footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
+  .priv{color:var(--muted);font-size:12.5px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">&lt;&gt;</div><strong>AI Coder Scope</strong></header>
+  <h1>JWT Decoder</h1>
+  <p class="sub">Paste a JSON Web Token to decode its header and payload. 100% in your browser — nothing is sent anywhere.</p>
+
+  <div class="card">
+    <p class="label">Paste your JWT</p>
+    <textarea id="jwt" rows="4" placeholder="Paste a JWT here…">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0IiwibmFtZSI6IkpvaG4iLCJpYXQiOjE1MTYyMzkwMjJ9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</textarea>
+    <p class="priv" id="priv"></p>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="cta">
+    <h3>Configure your AI coding agent too</h3>
+    <p>Drop-in CLAUDE.md / Cursor configs so your AI agent follows your rules instead of guessing.</p>
+    <div class="row">
+      <a class="btn primary" href="https://alphaletgo.gumroad.com/l/agentic-coding-kit" target="_blank" rel="noopener">Agentic Coding Kit →</a>
+      <a class="btn ghost" href="https://tools.aicoderscope.com" rel="noopener">Config generator</a>
+      <a class="btn ghost" href="https://cron.aicoderscope.com" rel="noopener">Cron generator</a>
+    </div>
+  </div>
+  <footer>Built by <a href="https://github.com/devloadout" target="_blank" rel="noopener">DevLoadout</a> · More dev tools at <a href="https://aicoderscope.com" rel="noopener">AICoderScope</a> · Free</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function b64urlDecode(s){
+  s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4)s+="=";
+  return decodeURIComponent(atob(s).split("").map(c=>"%"+("00"+c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+}
+function pretty(obj){return JSON.stringify(obj,null,2);}
+function whenClaim(ts){const d=new Date(ts*1000);return d.toLocaleString()+ " ("+d.toUTCString()+")";}
+function decode(){
+  const t=$("jwt").value.trim();
+  const out=$("out");
+  if(!t){out.innerHTML="";return;}
+  const parts=t.split(".");
+  if(parts.length<2){out.innerHTML=`<div class="card err">Not a valid JWT — expected at least 2 dot-separated parts.</div>`;return;}
+  let header,payload;
+  try{header=JSON.parse(b64urlDecode(parts[0]));}catch{out.innerHTML=`<div class="card err">Could not decode the header (part 1). Is this a real JWT?</div>`;return;}
+  try{payload=JSON.parse(b64urlDecode(parts[1]));}catch{out.innerHTML=`<div class="card err">Could not decode the payload (part 2).</div>`;return;}
+  // claims summary
+  const now=Math.floor(Date.now()/1000); const c=[];
+  if(payload.exp){const exp=+payload.exp;c.push(`<div><b>exp</b> (expires): ${whenClaim(exp)} — <span class="${exp<now?"bad":"ok"}">${exp<now?"EXPIRED":"valid"}</span></div>`);}
+  if(payload.iat) c.push(`<div><b>iat</b> (issued): ${whenClaim(+payload.iat)}</div>`);
+  if(payload.nbf) c.push(`<div><b>nbf</b> (not before): ${whenClaim(+payload.nbf)}</div>`);
+  out.innerHTML=`
+    <div class="card"><p class="label seg-h">Header</p><pre>${esc(pretty(header))}</pre></div>
+    <div class="card"><p class="label seg-p">Payload</p><pre>${esc(pretty(payload))}</pre>${c.length?`<div class="claims">${c.join("")}</div>`:""}</div>
+    <div class="card"><p class="label">Signature</p><pre>${esc(parts[2]||"(none)")}</pre><p class="priv">Signature is shown as-is — verifying it requires the secret/public key and is not done here.</p></div>`;
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+$("priv").textContent="🔒 Decoded locally in your browser. Tokens are never uploaded.";
+$("jwt").addEventListener("input",decode);
+decode();
+</script>
+</body>
+</html>
